@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>建安风骨 · 三国本命将星录</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 静态金石印章残边 SVG 滤镜（仅用于单枚朱文方印，零滚动重算开销） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="seal-rough" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="app-shell">
+    <!-- 全屏一体式汉末中军帅帐实景舞台（z-index: 0，从帐顶战旗、铜灯炭盆、山川舆图一气呵成延展至玄漆帅案底沿，零横向拼贴断层） -->
+    <div class="tent-backdrop" id="tent-backdrop" aria-hidden="true">
+      <img class="tent-backdrop-img" src="./assets/ui/war-tent-stage.webp" alt="" />
+      <div class="tent-lamp-glow"></div>
+      <div class="tent-brazier-glow"></div>
+      <!-- 与 768x1376 帅帐底图 1:1 像素锁定的舆图城廓「回」字印与牙旗航迹 SVG -->
+      <svg class="tent-map-svg" id="tent-map-svg" viewBox="0 0 768 1376" preserveAspectRatio="xMidYMin slice">
+        <path class="march-track-bg" d="M476,440 Q521,422 566,444 Q500,476 426,502 Q516,524 602,502 Q562,484 518,496 Q438,518 362,508 Q360,478 386,444" />
+        <path class="march-track-active" id="march-track-active" d="M476,440" />
+        <g id="map-nodes-group">
+          <g class="map-node is-current" transform="translate(476,440)">
+            <circle class="node-pulse" r="20"></circle>
+            <rect class="city-outer" x="-8.5" y="-8.5" width="17" height="17" />
+            <rect class="city-inner" x="-3.5" y="-3.5" width="7" height="7" />
+            <path class="city-pennant" d="M0,-9 L0,-30 L18,-23.5 L0,-17" />
+            <text class="node-label" y="23">洛阳</text>
+          </g>
+          <g class="map-node" transform="translate(566,444)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">官渡</text>
+          </g>
+          <g class="map-node" transform="translate(426,502)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">隆中</text>
+          </g>
+          <g class="map-node" transform="translate(602,502)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">赤壁</text>
+          </g>
+          <g class="map-node" transform="translate(518,496)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">樊城</text>
+          </g>
+          <g class="map-node" transform="translate(362,508)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">夷陵</text>
+          </g>
+          <g class="map-node" transform="translate(386,444)">
+            <rect class="city-outer" x="-6.5" y="-6.5" width="13" height="13" />
+            <text class="node-label" y="23">洛水</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 帅帐内漂浮火星微粒层（z-index: 1） -->
+    <canvas class="tent-embers-canvas" id="tent-embers-canvas" aria-hidden="true"></canvas>
+
+    <!-- 顶栏：无底框悬于帐顶夜霭之上，自动避让小红书容器安全区与胶囊 -->
+    <header class="top-bar" id="top-bar">
+      <div class="brand-group">
+        <span class="brand-seal-mini" aria-hidden="true">汉末</span>
+        <span class="brand-era">建安风骨</span>
+        <span class="brand-sep" aria-hidden="true">·</span>
+        <span class="brand-title">将星录</span>
+      </div>
+      <div class="top-bar-actions">
+        <button type="button" class="sound-toggle" id="sound-toggle-btn" aria-label="关闭器物音效" aria-pressed="false" title="开启/静音器物音效">
+          <svg class="sound-icon sound-icon-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+          </svg>
+          <svg class="sound-icon sound-icon-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line class="mute-slash" x1="22" y1="9" x2="16" y2="15"></line>
+            <line class="mute-slash" x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="roster-trigger" id="roster-trigger" aria-label="打开已解锁将星谱">
+          <span class="roster-trigger-mark" aria-hidden="true">◈</span>
+          <span id="roster-count-text">将星谱 0/12</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 视图一：中军帅帐实景议事台 + 案面汉简令签 + 左下前景常驻观局先生 -->
+    <main class="stage-quiz" id="view-quiz">
+      <!-- 帅案上半幅透景视窗（精准让出铜灯、炭火盆与粗麻十三州舆图） -->
+      <div class="tent-stage-window" aria-label="汉末中军帅帐舆图沙盘"></div>
+
+      <!-- 帅案中央工作区（在标准视口与桌面端自动均衡上下木案留白，消除上紧下空） -->
+      <div class="tabletop-middle">
+        <!-- 压于帅案木面的古典卷目眉栏 + 魏蜀吴群四方燕尾牙旗 -->
+        <div class="scroll-brow-bar">
+          <div class="brow-left">
+            <span class="scroll-vol-stamp" id="crisis-step-pill">卷壹</span>
+            <span class="crisis-era" id="crisis-era">建安元年 · 洛阳残垣</span>
+          </div>
+          <div class="pennant-row" id="faction-strip" aria-label="四方阵营气数">
+            <span class="war-pennant is-wei" data-fac="wei">魏</span>
+            <span class="war-pennant is-shu" data-fac="shu">蜀</span>
+            <span class="war-pennant is-wu" data-fac="wu">吴</span>
+            <span class="war-pennant is-qun" data-fac="qun">群</span>
+          </div>
+        </div>
+
+        <!-- 铺陈于玄漆帅案桌面上的军情与三枚令签 -->
+        <section class="crisis-panel" id="crisis-panel">
+          <h1 class="crisis-title" id="crisis-title">天子东归洛阳，迎还是不迎？</h1>
+          <p class="crisis-scene" id="crisis-scene">汉献帝逃回烧成白地的洛阳，随行公卿饿得挖野枣充饥。四方州牧都在观望——把皇帝接回来既费军粮，又怕成了群雄围攻的箭靶。</p>
+
+          <!-- 拇指操作区：三枚半透温润漆木令签置于帅案木面之上 -->
+          <div class="choices-stack" id="choices-stack" role="group" aria-label="军帐决策令签">
+            <button type="button" class="choice-slat" data-choice-index="0">
+              <span class="slat-seal" aria-hidden="true">甲</span>
+              <span class="slat-body">
+                <strong class="slat-tag">奉天子令不臣</strong>
+                <span class="slat-text">趁四方诸侯迟疑，连夜发兵迎天子入许都，往后谁敢违命便是抗旨</span>
+              </span>
+            </button>
+            <button type="button" class="choice-slat" data-choice-index="1">
+              <span class="slat-seal" aria-hidden="true">乙</span>
+              <span class="slat-body">
+                <strong class="slat-tag">据江东观虎斗</strong>
+                <span class="slat-text">不沾中原虚名，趁北方诸侯紧盯洛阳，先夺稳江东六郡渡口</span>
+              </span>
+            </button>
+            <button type="button" class="choice-slat" data-choice-index="2">
+              <span class="slat-seal" aria-hidden="true">丙</span>
+              <span class="slat-body">
+                <strong class="slat-tag">倾仓粮护遗民</strong>
+                <span class="slat-text">开仓分粮接济流亡旧臣与百姓，哪怕自家弃城也不负汉室名分</span>
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 底部常驻前景席：「月旦评 · 观局先生」（免抠半身像跨界立于左下灯影，人物常驻不动，仅台词逐字慢打流式浮现） -->
+      <aside class="chronicler-dock" id="chronicler-dock" aria-label="随军观局评点">
+        <div class="chronicler-aura" aria-hidden="true"></div>
+        <img class="chronicler-cutout" src="./assets/ui/narrator.webp" alt="月旦评观局先生" />
+        <div class="chronicler-scroll-sheet">
+          <div class="chronicler-head">
+            <span class="chronicler-name">月旦评 · 观局先生</span>
+            <span class="kanji-progress" id="kanji-progress" aria-label="七局进度">
+              <b class="is-cur">壹</b><span>贰</span><span>叁</span><span>肆</span><span>伍</span><span>陆</span><span>柒</span>
+            </span>
+          </div>
+          <p class="chronicler-speech" id="chronicler-speech" role="status" aria-live="polite"><span id="chronicler-typed">洛阳宫阙只剩断壁残垣。这一步棋，定的不是天子去留，而是主公往后三十年的旗号。</span><i class="chronicler-cursor" id="chronicler-cursor" aria-hidden="true"></i></p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 视图二：三国本命武将命卡 -->
+    <main class="stage-result" id="view-result" hidden>
+      <!-- 答题中途从将星谱翻阅旧档时的吸顶无损返回条 -->
+      <div class="resume-quiz-bar" id="resume-quiz-bar" hidden>
+        <span class="resume-quiz-note">正在翻阅将星谱旧档</span>
+        <button type="button" class="resume-quiz-btn" id="resume-quiz-btn">← 返回卷贰继续军议</button>
+      </div>
+
+      <!-- 写实冷光半身立绘主舞台 -->
+      <section class="hero-card-stage" id="hero-card-stage">
+        <div class="hero-portrait-box" id="hero-portrait-box">
+          <img class="hero-portrait-img" id="res-hero-img" src="./assets/heroes/caocao.webp" alt="三国本命武将立绘" />
+          <div class="hero-sheen-layer" id="hero-sheen-layer" aria-hidden="true"></div>
+          <div class="hero-portrait-fade" aria-hidden="true"></div>
+
+          <!-- 盖印瞬间朱砂气浪与悬停下砸的汉末传国玉玺 -->
+          <div class="seal-shockwave" id="seal-shockwave" aria-hidden="true"></div>
+          <img class="flying-jade-seal" id="flying-jade-seal" src="./assets/ui/imperial-seal.webp" alt="" aria-hidden="true" />
+
+          <!-- 金石刀刻飞白残边朱文印 -->
+          <div class="cinnabar-stamp" id="res-seal-stamp" aria-label="命格印章">
+            <div class="cinnabar-stamp-frame">
+              <span id="res-seal-text"><em class="seal-col"><b>挥</b><b>鞭</b></em><em class="seal-col"><b>魏</b><b>武</b></em></span>
+            </div>
+          </div>
+
+          <!-- 压在立绘底沿的阵营名号 -->
+          <div class="hero-identity-overlay">
+            <div class="hero-faction-row">
+              <span class="hero-faction-pill" id="res-faction-pill">【魏】治世奸雄</span>
+              <span class="hero-match-rate" id="res-match-rate">命格契合 95%</span>
+            </div>
+            <div class="hero-name-row">
+              <h1 class="hero-name" id="res-hero-name">曹操</h1>
+              <span class="hero-courtesy" id="res-hero-courtesy">字孟德</span>
+            </div>
+            <p class="hero-moment" id="res-hero-moment">建安五年 · 官渡焚毁通敌书信，以少胜多定河北大局</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 判词 + 单一主角五维命盘 + 首屏主操作 + 露头宿命羁绊 -->
+      <section class="result-body">
+        <blockquote class="hero-quote" id="res-hero-quote">「设使国家无有孤，不知当几人称帝，几人称王。」</blockquote>
+        <p class="hero-verdict" id="res-hero-verdict">众人还在观望风向时，你已经把诏书和兵粮攥进了自己掌心。礼法虚名拦不住你，唯才可用、唯势必争；纵使身后褒贬参半，破碎的北方终归是在你手里重新立起了法度。</p>
+
+        <!-- 单一主角《三国志》五维命盘 -->
+        <div class="radar-section">
+          <div class="radar-svg-wrap" id="res-radar-svg-wrap" aria-label="三国五维能力图"></div>
+          <div class="radar-side-meta">
+            <p class="radar-caption-title">乱世五维定格</p>
+            <p class="radar-caption-sub" id="res-radar-sub">融合抉择与名将底色</p>
+            <div class="traits-col" id="res-traits-row"></div>
+          </div>
+        </div>
+
+        <!-- 首屏直接可见：错金虎符主令 + 三枚简牍次令 -->
+        <div class="result-actions">
+          <button type="button" class="primary-cta-btn" id="btn-post-note">
+            晒出双图战报 · 发小红书笔记
+          </button>
+          <button type="button" class="comment-cta-btn" id="btn-comment-callout">
+            分享我的结果到评论区
+          </button>
+          <div class="secondary-actions-row">
+            <button type="button" class="sec-action-btn" id="btn-save-album">存命卡入相册</button>
+            <button type="button" class="sec-action-btn" id="btn-restart">重演乱世七局</button>
+          </div>
+        </div>
+
+        <!-- 三国宿命羁绊 -->
+        <div class="bonds-section">
+          <h2 class="section-kicker">十三州宿命羁绊 · 点击生成评论区召集令</h2>
+          <div class="bonds-grid">
+            <button type="button" class="bond-item" id="bond-ally-card" data-bond-type="ally">
+              <img class="bond-avatar" id="bond-ally-img" src="./assets/heroes/guojia.webp" alt="" />
+              <span class="bond-meta">
+                <span class="bond-head-line">
+                  <span class="bond-badge is-ally" id="bond-ally-rel">知己 · 奇佐同心</span>
+                  <span class="bond-cta-hint">发召集令 ›</span>
+                </span>
+                <strong class="bond-name" id="bond-ally-name">郭嘉 · 奉孝</strong>
+                <span class="bond-callout" id="bond-ally-callout">许都樽酒尚温，谁是我帐下断十胜十败的郭奉孝？</span>
+              </span>
+            </button>
+            <button type="button" class="bond-item" id="bond-rival-card" data-bond-type="rival">
+              <img class="bond-avatar" id="bond-rival-img" src="./assets/heroes/liubei.webp" alt="" />
+              <span class="bond-meta">
+                <span class="bond-head-line">
+                  <span class="bond-badge is-rival" id="bond-rival-rel">宿敌 · 青梅煮酒</span>
+                  <span class="bond-cta-hint">发召集令 ›</span>
+                </span>
+                <strong class="bond-name" id="bond-rival-name">刘备 · 玄德</strong>
+                <span class="bond-callout" id="bond-rival-callout">天下英雄唯使君与孤——哪位刘玄德来共饮此杯？</span>
+              </span>
+            </button>
+          </div>
+          <p class="storage-hint" id="storage-hint" role="status"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 弹层一：建安将星谱 -->
+    <div class="modal-backdrop" id="roster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="roster-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="roster-modal-title">建安将星谱</h2>
+            <p class="modal-sub" id="roster-modal-sub">勘破不同乱世抉择，点亮十二位三国人物命格</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="roster-close-btn" aria-label="关闭将星谱">收卷</button>
+        </div>
+        <div class="roster-grid" id="roster-grid"></div>
+      </div>
+    </div>
+
+    <!-- 弹层二：3:4 战报高清检视与配文选框 -->
+    <div class="modal-backdrop" id="poster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="poster-modal-title">3:4 乱世战报已成卷</h2>
+            <p class="modal-sub" id="poster-modal-sub">可切换单张高清大图查看，小红书内打开将自动带图发布</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="poster-close-btn" aria-label="关闭战报预览">收卷</button>
+        </div>
+
+        <div class="poster-tabs" id="poster-tabs" role="tablist" aria-label="战报视图切换">
+          <button type="button" class="poster-tab is-active" data-poster-view="both">双卷并排</button>
+          <button type="button" class="poster-tab" data-poster-view="main">卷一·命格卷</button>
+          <button type="button" class="poster-tab" data-poster-view="bond">卷二·召集令</button>
+        </div>
+
+        <div class="poster-preview-grid" id="poster-preview-grid"></div>
+
+        <div class="share-copy-box">
+          <div class="share-copy-head">
+            <span class="share-copy-label">随卷题词（选中后可复制）：</span>
+            <button type="button" class="select-copy-btn" id="select-copy-btn">全选题词</button>
+          </div>
+          <p class="share-copy-text" id="share-copy-text"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶部轻提示 -->
+    <div class="toast-banner" id="toast-banner" hidden role="status" aria-live="polite"></div>
+  </div>
+
+  <script defer src="./data.js"></script>
+  <script defer src="./platform.js"></script>
+  <script defer src="./poster.js"></script>
+  <script defer src="./voices.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
